@@ -17,7 +17,7 @@ class Buku extends Model
         'penerbit',
         'tahun_terbit',
         'stok',
-        // TODO 2: Tambahkan kolom 'cover' pada properti $fillable
+        'cover', // TODO 2: kolom path file sampul buku
     ];
 
     public function peminjaman()

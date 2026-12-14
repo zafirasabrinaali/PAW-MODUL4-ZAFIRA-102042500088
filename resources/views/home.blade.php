@@ -101,19 +101,20 @@
             <h1 class="fw-bold">Katalog Koleksi Buku</h1>
             <p class="text-muted">Temukan dan pinjam buku referensi perkuliahan terbaikmu</p>
 
-            {{-- TODO 10: Lengkapi form pencarian, filter status/penerbit, dan sorting di bawah ini --}}
+            {{-- Form pencarian terpadu, filter penerbit/ketersediaan stok, dan pengurutan --}}
             <div class="row justify-content-center mt-4">
                 <div class="col-lg-11">
                     <form action="{{ url()->current() }}" method="GET" class="card shadow-sm border-0 p-3 bg-light text-start">
                         <div class="row g-2 align-items-center">
+
                             {{-- Input Pencarian --}}
                             <div class="col-md-4">
                                 <div class="input-group">
                                     <span class="input-group-text bg-white border-end-0">
                                         <i class="bi bi-search text-muted"></i>
                                     </span>
-                                    <input type="text" name="search" class="form-control border-start-0" 
-                                           placeholder="Cari judul, penulis..." 
+                                    <input type="text" name="search" class="form-control border-start-0"
+                                           placeholder="Cari judul, penulis..."
                                            value="{{ request('search') }}">
                                 </div>
                             </div>
@@ -130,20 +131,16 @@
                                 </select>
                             </div>
 
-                            {{-- Filter Ketersediaan --}}
+                            {{-- Filter Ketersediaan Stok --}}
                             <div class="col-md-2">
                                 <select name="status" class="form-select" onchange="this.form.submit()">
                                     <option value="">Semua Status</option>
-                                    <option value="tersedia" {{ request('status') === 'tersedia' ? 'selected' : '' }}>
-                                        Stok Tersedia
-                                    </option>
-                                    <option value="habis" {{ request('status') === 'habis' ? 'selected' : '' }}>
-                                        Stok Habis
-                                    </option>
+                                    <option value="tersedia" {{ request('status') === 'tersedia' ? 'selected' : '' }}>Stok Tersedia</option>
+                                    <option value="habis" {{ request('status') === 'habis' ? 'selected' : '' }}>Stok Habis</option>
                                 </select>
                             </div>
 
-                            {{-- Sort / Urutkan --}}
+                            {{-- Pengurutan --}}
                             <div class="col-md-2">
                                 <select name="sort" class="form-select" onchange="this.form.submit()">
                                     <option value="">Urutkan: Terbaru</option>
@@ -155,7 +152,7 @@
                                 </select>
                             </div>
 
-                            {{-- Tombol Reset --}}
+                            {{-- Tombol Terapkan / Reset --}}
                             <div class="col-md-1 d-flex">
                                 @if(request('search') || request('penerbit') || request('status') || request('sort'))
                                     <a href="{{ url()->current() }}" class="btn btn-outline-danger w-100" title="Reset Semua Filter">
@@ -172,13 +169,23 @@
                 </div>
             </div>
 
+            @php
+                $labelSort = [
+                    'judul_asc'  => 'Judul (A - Z)',
+                    'judul_desc' => 'Judul (Z - A)',
+                    'tahun_desc' => 'Tahun (Terbaru)',
+                    'tahun_asc'  => 'Tahun (Terlama)',
+                    'stok_desc'  => 'Stok Terbanyak',
+                ];
+            @endphp
+
             @if(request('search') || request('penerbit') || request('status') || request('sort'))
                 <p class="text-muted mt-3 small">
-                    Menampilkan hasil filter: 
+                    Menampilkan hasil filter:
                     @if(request('search')) pencarian <strong>"{{ request('search') }}"</strong>@endif
                     @if(request('penerbit')) &bull; penerbit <strong>"{{ request('penerbit') }}"</strong>@endif
                     @if(request('status')) &bull; status <strong>"{{ request('status') === 'tersedia' ? 'Stok Tersedia' : 'Stok Habis' }}"</strong>@endif
-                    @if(request('sort')) &bull; urutan <strong>"{{ request('sort') }}"</strong>@endif
+                    @if(request('sort')) &bull; urutan <strong>"{{ $labelSort[request('sort')] ?? request('sort') }}"</strong>@endif
                     &mdash; ditemukan <strong>{{ $buku->total() }}</strong> buku
                 </p>
             @endif
@@ -219,7 +226,7 @@
             <div class="col-12 text-center py-5">
                 <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
                 <p class="text-muted fs-5">Buku tidak ditemukan.</p>
-                @if(request('search'))
+                @if(request('search') || request('penerbit') || request('status') || request('sort'))
                     <a href="{{ route('home') }}" class="btn btn-outline-primary btn-sm">Lihat Semua Buku</a>
                 @endif
             </div>
@@ -243,4 +250,3 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-
